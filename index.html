@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de Orçamento Profissional</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+
+<div class="container">
+    <h2>Gerador de Orçamento</h2>
+    
+    <div class="field">
+        <label>Sua Logo (Opcional)</label>
+        <input type="file" id="logoFile" accept="image/*">
+    </div>
+
+    <div class="field">
+        <label>Nome do Cliente</label>
+        <input type="text" id="cliente" placeholder="Ex: João Silva">
+    </div>
+
+    <div id="itens-lista">
+        <label>Itens do Orçamento</label>
+        <div class="item-row">
+            <input type="text" class="desc" placeholder="Descrição">
+            <input type="number" class="qtd" value="1" placeholder="Qtd">
+            <input type="number" class="preco" placeholder="Preço unit.">
+        </div>
+    </div>
+
+    <button class="btn btn-add" onclick="addLinha()">+ Adicionar Item</button>
+    <button class="btn btn-main" onclick="gerarPDF()">GERAR E BAIXAR PDF</button>
+</div>
+
+<div id="pdf-render">
+    <div class="pdf-header">
+        <img id="pdf-logo-img" src="" style="max-height: 80px; display: none;">
+        <div style="text-align: right;">
+            <h1 style="margin:0; color:#2563eb;">ORÇAMENTO</h1>
+            <p style="margin:0;">Data: <span id="pdf-data"></span></p>
+        </div>
+    </div>
+
+    <p><strong>Cliente:</strong> <span id="pdf-cliente-nome"></span></p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Descrição</th>
+                <th>Qtd</th>
+                <th>Valor Unit.</th>
+                <th>Subtotal</th>
+            </tr>
+        </thead>
+        <tbody id="pdf-tabela-corpo"></tbody>
+    </table>
+
+    <div class="total-area">
+        Total: R$ <span id="pdf-total-valor">0,00</span>
+    </div>
+</div>
+
+<script>
+    function addLinha() {
+        const row = document.createElement('div');
+        row.className = 'item-row';
+        row.innerHTML = `
+            <input type="text" class="desc" placeholder="Descrição">
+            <input type="number" class="qtd" value="1" placeholder="Qtd">
+            <input type="number" class="preco" placeholder="Preço unit.">
+        `;
+        document.getElementById('itens-lista').appendChild(row);
+    }
+
+    async function gerarPDF() {
+        const cliente = document.getElementById('cliente').value;
+        if (!cliente) return alert("Por favor, preencha o nome do cliente.");
+
+        const descs = document.querySelectorAll('.desc');
+        const qtds = document.querySelectorAll('.qtd');
+        const precos = document.querySelectorAll('.preco');
+        const logoFile = document.getElementById('logoFile').files[0];
+
+        if (logoFile) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = document.getElementById('pdf-logo-img');
+                img.src = e.target.result;
+                img.style.display = 'block';
+                finalizarGeracao(cliente, descs, qtds, precos);
+            };
+            reader.readAsDataURL(logoFile);
+        } else {
+            document.getElementById('pdf-logo-img').style.display = 'none';
+            finalizarGeracao(cliente, descs, qtds, precos);
+        }
+    }
+
+    function finalizarGeracao(cliente, descs, qtds, precos) {
+        let corpoTabela = "";
+        let totalGeral = 0;
+
+        descs.forEach((item, i) => {
+            const q = parseFloat(qtds[i].value) || 0;
+            const p = parseFloat(precos[i].value) || 0;
+            const sub = q * p;
+            totalGeral += sub;
+            corpoTabela += `<tr><td>${item.value}</td><td>${q}</td><td>R$ ${p.toFixed(2)}</td><td>R$ ${sub.toFixed(2)}</td></tr>`;
+        });
+
+        document.getElementById('pdf-cliente-nome').innerText = cliente;
+        document.getElementById('pdf-data').innerText = new Date().toLocaleDateString('pt-BR');
+        document.getElementById('pdf-tabela-corpo').innerHTML = corpoTabela;
+        document.getElementById('pdf-total-valor').innerText = totalGeral.toFixed(2);
+
+        const element = document.getElementById('pdf-render');
+        element.style.display = 'block';
+
+        const opt = {
+            margin: 0.5,
+            filename: `Orcamento_${cliente}.pdf`,
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2 },
+            jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+        };
+
+        html2pdf().set(opt).from(element).save().then(() => {
+            element.style.display = 'none';
+        });
+    }
+</script>
+</body>
+</html>

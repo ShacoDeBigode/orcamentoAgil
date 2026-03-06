@@ -1,0 +1,51 @@
+:root { 
+    --primary: #2563eb; 
+    --bg: #f8fafc; 
+    --text: #1e293b; 
+}
+
+body { 
+    font-family: 'Segoe UI', system-ui, sans-serif; 
+    background: var(--bg); 
+    color: var(--text); 
+    padding: 20px; 
+}
+
+.container { 
+    max-width: 700px; 
+    margin: auto; 
+    background: white; 
+    padding: 30px; 
+    border-radius: 12px; 
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05); 
+}
+
+h2 { margin-top: 0; color: var(--primary); }
+
+.field { margin-bottom: 20px; }
+
+label { display: block; font-weight: 600; margin-bottom: 8px; font-size: 14px; }
+
+input { 
+    width: 100%; 
+    padding: 12px; 
+    border: 1px solid #cbd5e1; 
+    border-radius: 8px; 
+    box-sizing: border-box; 
+    font-size: 16px; 
+}
+
+.item-row { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+
+.btn { cursor: pointer; padding: 12px; border-radius: 8px; border: none; font-weight: bold; width: 100%; transition: 0.2s; }
+.btn-add { background: #e2e8f0; color: #475569; margin-top: 5px; }
+.btn-main { background: var(--primary); color: white; margin-top: 25px; font-size: 18px; }
+.btn:hover { opacity: 0.8; }
+
+/* estilo so do pdf */
+#pdf-render { display: none; padding: 50px; color: #000; }
+.pdf-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #eee; padding-bottom: 20px; margin-bottom: 30px; }
+table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+th { background: #f1f5f9; text-align: left; padding: 12px; border: 1px solid #e2e8f0; }
+td { padding: 12px; border: 1px solid #e2e8f0; }
+.total-area { text-align: right; margin-top: 30px; font-size: 20px; font-weight: bold; }
